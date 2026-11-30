@@ -1,0 +1,59 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+
+type Sidebar = StarlightRouteData['sidebar'];
+
+const topics = [
+  {
+    directory: 'html',
+    title: 'HTML',
+    description: 'Structuring pages with semantic elements, links, and forms.',
+  },
+  {
+    directory: 'css',
+    title: 'CSS',
+    description:
+      'Understanding the cascade and box model, and laying out pages with Flexbox and Grid.',
+  },
+  {
+    directory: 'javascript',
+    title: 'JavaScript',
+    description:
+      'Using variables, functions, and events to make pages respond to user actions.',
+  },
+];
+
+const { sidebar } = Astro.locals.starlightRoute;
+
+function firstNote(entries: Sidebar): string | undefined {
+  for (const entry of entries) {
+    if (entry.type === 'link') return entry.href;
+    const href = firstNote(entry.entries);
+    if (href) return href;
+  }
+}
+---
+
+<ul class='topic-cards not-content' role='list'>
+  {topics.map(({ directory, title, description }) => {
+    const group = sidebar.find(
+      (entry) => entry.type === 'group' && entry.label === directory,
+    );
+    const href = group?.type === 'group' ? firstNote(group.entries) : undefined;
+
+    return (
+      <li class='topic-card' id={`${directory}-concepts`}>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        {href ? (
+          <a {href} aria-label={`View all concepts for ${title}`}>
+            View all concepts <Icon name='right-arrow' size='1rem' />
+          </a>
+        ) : (
+          <span class='topic-status'>Notes coming soon</span>
+        )}
+      </li>
+    );
+  })}
+</ul>

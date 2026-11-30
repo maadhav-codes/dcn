@@ -1,0 +1,30 @@
+---
+title: Daily Coding Notes
+head:
+  - tag: meta
+    attrs:
+      property: og:type
+      content: website
+template: splash
+sidebar:
+  hidden: true
+hero:
+  tagline: I’m learning web development one concept at a time. These are the notes I keep along the way, for future me and anyone learning alongside me.
+  image:
+    file: ../../assets/code-index-card-charcoal.webp
+    alt: A cream index card with a hand-drawn code symbol on a warm charcoal surface
+  actions:
+    - text: See the starting topics
+      link: '#first-topics'
+      icon: down-arrow
+---
+
+import TopicCards from '../../components/TopicCards.astro';
+
+<section class='topic-index' aria-labelledby='first-topics'>
+  <div class='topic-intro'>
+    <h2 id='first-topics'>First topics</h2>
+    <p>I’m starting with the web fundamentals and will add more as I go.</p>
+  </div>
+  <TopicCards />
+</section>

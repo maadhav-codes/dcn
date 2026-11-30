@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import DefaultHero from '@astrojs/starlight/components/Hero.astro';
+import { LinkButton } from '@astrojs/starlight/components';
+
+const { entry } = Astro.locals.starlightRoute;
+const hero = entry.data.hero;
+const image = hero?.image;
+const showStudyHero =
+  entry.id === '' && !entry.data.draft && image && 'file' in image;
+---
+
+{showStudyHero ? (
+  <div class='study-hero'>
+    <div class='hero-copy'>
+      <h1
+        id='_top'
+        data-page-title
+        set:html={hero?.title ?? entry.data.title}
+      />
+      {hero?.tagline && <p class='tagline' set:html={hero.tagline} />}
+      {hero?.actions?.length ? (
+        <div class='actions'>
+          {hero.actions.map(({ attrs, icon, link, text, variant }) => (
+            <LinkButton
+              {...attrs}
+              href={link}
+              variant={variant}
+              icon={icon?.name}
+            >
+              {text}
+              {icon?.html && <Fragment set:html={icon.html} />}
+            </LinkButton>
+          ))}
+        </div>
+      ) : null}
+    </div>
+    <Image
+      src={image.file}
+      alt={image.alt}
+      widths={[360, 480, 720, 960, 1280]}
+      sizes='(min-width: 80rem) 610px, (min-width: 50rem) 49vw, (min-width: 39rem) 36rem, calc(100vw - 3rem)'
+      loading='eager'
+      fetchpriority='high'
+      decoding='async'
+    />
+  </div>
+) : (
+  <DefaultHero>
+    <slot />
+  </DefaultHero>
+)}
+
+<style>
+  .study-hero {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-block: 1.5rem 2rem;
+  }
+
+  .hero-copy {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  h1 {
+    max-width: 12ch;
+    color: var(--sl-color-white);
+    font-family: var(--dcn-display-font);
+    font-size: clamp(2.75rem, 7vw, 5.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .tagline {
+    max-width: 38ch;
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.65;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .actions :global(.sl-link-button) {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .actions :global(.sl-link-button.primary:hover) {
+    border-color: var(--dcn-accent-hover);
+    background: var(--dcn-accent-hover);
+  }
+
+  .actions :global(.sl-link-button svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  img {
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    border-radius: 0.25rem;
+  }
+
+  @media (min-width: 50rem) {
+    .study-hero {
+      grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      padding-block: 2.5rem 2rem;
+    }
+
+    img {
+      max-width: none;
+    }
+  }
+</style>
